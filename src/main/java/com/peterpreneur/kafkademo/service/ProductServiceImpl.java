@@ -31,7 +31,7 @@ public class ProductServiceImpl implements ProductService {
         ProductCreatedEvent productCreatedEvent = new ProductCreatedEvent(productId, productRestModel.getTitle(),
                 productRestModel.getPrice(), productRestModel.getQuantity());
 
-        CompletableFuture<SendResult<String, ProductCreatedEvent> future = kafkaTemplate.send("product-created-events-topic", productId, productCreatedEvent);
+        CompletableFuture<SendResult<String, ProductCreatedEvent>> future = kafkaTemplate.send("product-created-events-topic", productId, productCreatedEvent);
 
         future.whenComplete((result, exception) -> {
             if (exception != null) {
@@ -41,6 +41,8 @@ public class ProductServiceImpl implements ProductService {
             }
         });
         future.join();
+
+        LOGGER.info("***** Return productId");
 
         return productId;
     }
